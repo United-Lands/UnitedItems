@@ -11,6 +11,7 @@ import org.bukkit.event.entity.*;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerRespawnEvent;
+import org.bukkit.event.player.PlayerToggleSneakEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
@@ -35,10 +36,20 @@ public class ArmourManager implements Listener {
 
     public ArmourManager(UnitedItems plugin, FileConfiguration config) {
         this.plugin = plugin;
-        armourSets.put("nutcracker", new NutcrackerArmour());
+
+        NutcrackerArmour nutcracker = new NutcrackerArmour(plugin);
+
+        armourSets.put("nutcracker", nutcracker);
         armourSets.put("gamemaster", new GamemasterArmour(plugin, config));
         armourSets.put("kraken", new KrakenArmour(plugin, config));
         armourSets.put("necromancer", new NecromancerArmour(plugin, config));
+
+        plugin.getServer().getPluginManager().registerEvents(nutcracker, plugin);
+        getScheduler().runTask(plugin, () -> {
+            for (Player player : plugin.getServer().getOnlinePlayers()) {
+                applyEffectsIfWearingArmor(player);
+            }
+        });
     }
 
     // Detect if the player is wearing a full set of a registered armour.
@@ -74,10 +85,11 @@ public class ArmourManager implements Listener {
             return false;
         }
 
+        var factory = UnitedLib.getInstance().getItemFactory();
+
         if (UnitedLib.getInstance().getItemFactory().isCustomItem(item))
         {
-            if (UnitedLib.getInstance().getItemFactory().getId(item).contains(setId))
-                return true;
+            return UnitedLib.getInstance().getItemFactory().getId(item).contains(setId);
         }
         return false;
     }
@@ -86,6 +98,12 @@ public class ArmourManager implements Listener {
     private void applyEffectsIfWearingArmor(Player player) {
         CustomArmour armour = detectArmourSet(player);
         removeAllEffects(player);
+
+        // Let the previous set clean up when it's taken off.
+        CustomArmour previous = activeArmourCache.get(player.getUniqueId());
+        if (previous != null && previous != armour) {
+            previous.handleSetUnequipped(player);
+        }
 
         // Use cached sets instead of querying each individual piece every time.
         if (armour != null) {
@@ -174,7 +192,21 @@ public class ArmourManager implements Listener {
 
     @EventHandler
     public void onPlayerQuit(PlayerQuitEvent event) {
-        activeArmourCache.remove(event.getPlayer().getUniqueId());
+        Player player = event.getPlayer();
+        CustomArmour armour = activeArmourCache.remove(player.getUniqueId());
+        if (armour != null) {
+            armour.handleSetUnequipped(player);
+        }
+    }
+
+    // Used for activating abilities via double-tap sneaking.
+    @EventHandler(ignoreCancelled = true)
+    public void onPlayerToggleSneak(PlayerToggleSneakEvent event) {
+        Player player = event.getPlayer();
+        CustomArmour armour = activeArmourCache.get(player.getUniqueId());
+        if (armour != null) {
+            armour.handleToggleSneak(player, event);
+        }
     }
 
     @EventHandler
@@ -219,7 +251,10 @@ public class ArmourManager implements Listener {
     // Removes effects on player death.
     public void onPlayerDeath(PlayerDeathEvent event) {
         Player player = event.getEntity();
-        detectArmourSet(player);
+        CustomArmour armour = activeArmourCache.get(player.getUniqueId());
+        if (armour != null) {
+            armour.handleDeath(player);
+        }
         getScheduler().runTask(plugin, () -> removeAllEffects(player));
     }
 
@@ -231,6 +266,13 @@ public class ArmourManager implements Listener {
         CustomArmour armour = activeArmourCache.get(killer.getUniqueId());
         if (armour != null) {
             armour.handleMobKill(killer, event);
+        }
+    }
+
+    // Clean up anything the armour sets spawned (e.g. Nutcracker banners) when the plugin disables.
+    public void shutdown() {
+        for (CustomArmour armour : armourSets.values()) {
+            armour.shutdown();
         }
     }
 }

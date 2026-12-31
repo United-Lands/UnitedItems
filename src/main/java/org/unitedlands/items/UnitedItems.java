@@ -30,6 +30,7 @@ public class UnitedItems extends JavaPlugin {
     private CustomRecipeManager customRecipeManager;
     private BrewingManager brewingManager;
     private ToolManager toolManager;
+    private ArmourManager armourManager;
 
     private FishingListener fishingListener;
     private MobKillListener mobKillListener;
@@ -45,7 +46,7 @@ public class UnitedItems extends JavaPlugin {
 
         PermissionsManager permissionsManager = new PermissionsManager();
         dataManager = new DataManager();
-        ArmourManager armourManager = new ArmourManager(this, getConfig());
+        armourManager = new ArmourManager(this, getConfig());
         CropManager cropManager = new CropManager(permissionsManager, this, dataManager);
         potionManager = new PotionManager(this);
         toolManager = new ToolManager(this, permissionsManager);
@@ -136,6 +137,7 @@ public class UnitedItems extends JavaPlugin {
 
     @Override
     public void onDisable() {
+        if (armourManager != null) armourManager.shutdown();
         dataManager.saveSaplings();
         dataManager.saveCrops();
     }

@@ -210,6 +210,27 @@ necromancer-armour:
       spawn-chance: 0.25
       amount: 1
 
+nutcracker-armour:
+  # Town and nation members within this many blocks of the Captain count as the regiment.
+  regiment-radius: 16
+  # Max time between two sneak presses to count as a double-tap (milliseconds).
+  double-tap-window-ms: 400
+  # All durations and cooldowns are in seconds.
+  # All ranges are in blocks.
+  crown:
+    range: 16
+    duration: 30
+    cooldown: 120
+    damage-bonus: 0.10
+    # Additive to the damage bonus.
+    colours-bonus: 0.10
+  toy-colours:
+    radius: 8
+    duration: 20
+    cooldown: 120
+    damage-reduction: 0.10
+    hits-to-destroy: 15
+
 ##############################################
 # +----------------------------------------+ #
 # |                Vouchers                | #
@@ -301,11 +322,14 @@ potions:
 messages:
   prefix: "<bold><red>U</red><white>L</white> Dungeons <dark_gray>» </dark_gray></bold>"
   reload: "<dark_green>Plugin reloaded."
+
   tool-broken: "<red>This tool is broken and needs repair to continue using it.</red>"
   armour-broken: "<yellow>This armour is broken and you will take double damage until it is repaired.</yellow>"
+
   voucher-unlocked: "<green>Voucher successfully redeemed!</green>"
   voucher-owned: "<yellow>You have already redeemed this voucher!</yellow>"
   voucher-failed: "<red>Error with redeeming voucher. Please contact Staff.</red>"
+
   update-no-item: "<red>You must hold an item to update in your main hand.</red>"
   update-no-custom-item: "<red>This is not a custom item and can't be updated.</red>"
   update-updating: "<gray>Updating item...</gray>"
@@ -314,4 +338,14 @@ messages:
   update-trim: "<gray>Applying trim...</gray>"
   update-done: "<gray>Done.</gray>"
   update-error: "<red>This item can't be updated.</red>"
+
+  nutcracker-crowned: "<gold>You crowned <yellow><value></yellow> the Rat King!</gold>"
+  nutcracker-crowned-target: "<red><value> crowned you the Rat King!</red>"
+  nutcracker-already-crowned: "<gray>That enemy is already crowned.</gray>"
+  nutcracker-crown-cooldown: "<gray>Crown the Rat King: <white><value>s</white></gray>"
+  nutcracker-rat-king-slain: "<gold>The Rat King has fallen! Abilities ready.</gold>"
+  nutcracker-colours-raised: "<gold>Toy Colours raised!</gold>"
+  nutcracker-colours-cooldown: "<gray>Raise the Toy Colours: <white><value>s</white></gray>"
+  nutcracker-colours-expired: "<yellow>Your Toy Colours were lowered.</yellow>"
+  nutcracker-colours-destroyed: "<red>Your Toy Colours were torn down!</red>"
       

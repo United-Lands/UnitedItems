@@ -6,6 +6,7 @@ import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.EntityDeathEvent;
 import org.bukkit.event.entity.EntityResurrectEvent;
 import org.bukkit.event.entity.EntityTargetLivingEntityEvent;
+import org.bukkit.event.player.PlayerToggleSneakEvent;
 import org.bukkit.potion.PotionEffectType;
 
 import java.util.Collections;
@@ -34,6 +35,10 @@ public abstract class CustomArmour {
     public void handleResurrect(Player player, EntityResurrectEvent event) {
     }
 
+    // Handle when a player wearing a full set dies.
+    public void handleDeath(Player player) {
+    }
+
     // Handle respawn logic for the armour.
     public void handleRespawn(Player player) {
     }
@@ -44,5 +49,17 @@ public abstract class CustomArmour {
 
     // Handle entity death (mob kill) logic for the armour.
     public void handleMobKill(Player killer, EntityDeathEvent event) {
+    }
+
+    // Handle sneak tracking for armour active abilities.
+    public void handleToggleSneak(Player player, PlayerToggleSneakEvent event) {
+    }
+
+    // Handle full sets no longer being worn.
+    public void handleSetUnequipped(Player player) {
+    }
+
+    // Handle cleanup from armour sets on shutdown.
+    public void shutdown() {
     }
 }
